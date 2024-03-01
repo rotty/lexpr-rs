@@ -1,6 +1,8 @@
 # 0.2.0 (unreleased)
 
-Based on `lexpr` v0.3.0; also supports 128-bit integers.
+- Based on `lexpr` v0.3.0; also supports 128-bit integers.
+- The inner types of the serialization API are now exposed (original
+  PR #115, thanks to @eira-fransham).
 
 # 0.1.3
 
