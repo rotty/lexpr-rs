@@ -56,6 +56,10 @@ Changes:
 - The `Value::from_f64` method has been removed; the data model allows
   for infinities and NaNs, even if they are currently not supported by
   the parser or serializer.
+- Disable `lexpr/default` feature from `serde-lexpr`
+  - If you want the `lexpr/fast-float-parsing` feature enabled for
+    `serde-lexpr`, add `lexpr = {version = "...", default-features = true}`
+    to your `Cargo.toml`.
 
 Maintenance-related changes:
 
