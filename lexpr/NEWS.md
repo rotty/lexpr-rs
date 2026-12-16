@@ -56,6 +56,9 @@ Changes:
 - The `Value::from_f64` method has been removed; the data model allows
   for infinities and NaNs, even if they are currently not supported by
   the parser or serializer.
+- The `fast-float-parsing` feature flag has been replaced with the inverse
+  flag `float-roundtrip`. Fast float parsing is still enabled by default;
+  Round-tripping parsing is opt-in by enabling that feature flag.
 
 Maintenance-related changes:
 

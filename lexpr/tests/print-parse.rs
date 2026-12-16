@@ -28,7 +28,7 @@ fn test_int_numbers() {
 #[test]
 fn test_float_numbers() {
     check_roundtrip_default(sexp!(1.5), "1.5");
-    if !cfg!(feature = "fast-float-parsing") {
+    if cfg!(feature = "float-roundtrip") {
         check_roundtrip_default(sexp!(-1.0015065576612683), "-1.0015065576612683");
         check_roundtrip_default(sexp!(-1.360438755021694e308), "-1.360438755021694e308");
     }
