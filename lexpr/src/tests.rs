@@ -106,13 +106,13 @@ impl Arbitrary for Number {
             U64 => Number::from(rng.random::<u64>()),
             U128 => Number::from(rng.random::<u128>()),
             F64 => {
-                if cfg!(feature = "fast-float-parsing") {
+                if cfg!(feature = "float-roundtrip") {
+                    Number::from(rng.random::<f64>())
+                } else {
                     Number::from(
                         *g.choose(&[-9876.5e10, -1.0, 0.0, 1.0, 1.4, 123.45e10])
                             .unwrap(),
                     )
-                } else {
-                    Number::from(rng.random::<f64>())
                 }
             }
         }

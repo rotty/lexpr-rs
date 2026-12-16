@@ -252,6 +252,12 @@
 //!
 //! [Serde]: https://crates.io/crates/serde
 //! [`serde-lexpr`]: https://docs.rs/serde-lexpr
+//!
+//! # Feature flags
+//!
+//! - `float-roundtrip`: When enabled, stringified floats will always parse
+//!   back to the exact same value. By default, `lexpr` uses a faster float
+//!   parsing algorithm that sacrifices some accuracy.
 
 /// Construct a [`Value`] using syntax similar to regular S-expressions.
 ///
