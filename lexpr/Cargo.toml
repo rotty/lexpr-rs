@@ -13,8 +13,8 @@ edition = "2021"
 rust-version = "1.71" # MSRV: due to `lexpr-macros`
 
 [features]
-default = ["fast-float-parsing"]
-fast-float-parsing = []
+default = []
+float-roundtrip = []
 sexp-macro = ["dep:lexpr-macros"]
 deep-safe-drop = ["dep:deep_safe_drop"]
 

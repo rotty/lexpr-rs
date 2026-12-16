@@ -1271,15 +1271,13 @@ impl<'de, R: Read<'de>> Parser<R> {
         Ok(if positive { 0.0 } else { -0.0 })
     }
 
-    #[cfg(not(feature = "fast-float-parsing"))]
+    #[cfg(feature = "float-roundtrip")]
     fn f64_from_parts(&mut self, pos: bool, significand: u64, exponent: i32) -> Result<f64> {
-        // Slow path -- in the `fast-float-parsing` variant, we
-        // potentially lose digits by casting `significand` (which is
-        // may exceeds 52 bits) to `f64`, as well as by the divisions
-        // in there, so we when `fast-float-parsing` is disabled, we
-        // delegate floating number parsing to the standard
-        // library. Note that this code path is more than 3 orders of
-        // magnitude slower.
+        // Slow path -- in the fast variant, we potentially lose digits by
+        // casting `significand` (which is may exceeds 52 bits) to `f64`, as
+        // well as by the divisions in there, so we when `float-roundtrip` is
+        // enabled, we delegate floating number parsing to the standard library.
+        // Note that this code path is more than 3 orders of magnitude slower.
         self.scratch.clear();
         let mut buffer = itoa::Buffer::new();
         self.scratch
@@ -1293,12 +1291,12 @@ impl<'de, R: Read<'de>> Parser<R> {
             .parse()
             .map_err(|_| self.error(ErrorCode::NumberOutOfRange))?;
         if !pos {
-            return Ok(f * -1.0);
+            return Ok(-f);
         }
-        return Ok(f);
+        Ok(f)
     }
 
-    #[cfg(feature = "fast-float-parsing")]
+    #[cfg(not(feature = "float-roundtrip"))]
     fn f64_from_parts(&mut self, pos: bool, significand: u64, mut exponent: i32) -> Result<f64> {
         let mut f = significand as f64;
         loop {
@@ -1354,7 +1352,7 @@ fn is_sign_subsequent(c: u8) -> bool {
     c.is_ascii_alphabetic() || b"!$%&*/:<=>?@^_~-+@".contains(&c)
 }
 
-#[cfg(feature = "fast-float-parsing")]
+#[cfg(not(feature = "float-roundtrip"))]
 #[rustfmt::skip]
 static POW10: [f64; 309] =
     [1e000, 1e001, 1e002, 1e003, 1e004, 1e005, 1e006, 1e007, 1e008, 1e009,
