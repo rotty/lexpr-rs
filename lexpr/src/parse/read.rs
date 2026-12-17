@@ -942,7 +942,7 @@ fn parse_elisp_escape<'de, R: Read<'de>>(
             // are met.
             return parse_elisp_char_escape(read, scratch, decode_elisp_hex_escape);
         }
-        b'0' | b'1' | b'2' | b'3' | b'4' | b'5' | b'6' | b'7' => {
+        b'0'..=b'7' => {
             // Octal escape, allows arbitrary number of octale digits. If in
             // byte range, these imply a unibyte string, if the other conditions
             // are met.
@@ -1125,7 +1125,7 @@ fn decode_elisp_char_escape<'de, R: Read<'de> + ?Sized>(
             // Hexadecimal escape, allows arbitrary number of hex digits.
             decode_elisp_hex_escape(read).and_then(|n| as_char(read, n))
         }
-        b'0' | b'1' | b'2' | b'3' | b'4' | b'5' | b'6' | b'7' => {
+        b'0'..=b'7' => {
             // Octal escape, allows arbitrary number of octale digits.
             decode_elisp_octal_escape(read, ch).and_then(|n| as_char(read, n))
         }
