@@ -1274,7 +1274,7 @@ impl<'de, R: Read<'de>> Parser<R> {
     #[cfg(feature = "float-roundtrip")]
     fn f64_from_parts(&mut self, pos: bool, significand: u64, exponent: i32) -> Result<f64> {
         // Slow path -- in the fast variant, we potentially lose digits by
-        // casting `significand` (which is may exceeds 52 bits) to `f64`, as
+        // casting `significand` (which may exceed 52 bits) to `f64`, as
         // well as by the divisions in there, so we when `float-roundtrip` is
         // enabled, we delegate floating number parsing to the standard library.
         // Note that this code path is more than 3 orders of magnitude slower.
