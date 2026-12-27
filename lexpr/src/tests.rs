@@ -4,7 +4,7 @@
 //! behavior of `Value` using quickcheck. Note these do not test Emacs Lisp
 //! syntax, as it is not round-trip safe for all values tested here.
 
-#![cfg_attr(tarpaulin, skip)]
+#![cfg(not(tarpaulin_include))]
 
 use quickcheck::{Arbitrary, Gen, QuickCheck};
 use quickcheck_macros::quickcheck;
