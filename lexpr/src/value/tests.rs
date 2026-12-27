@@ -150,6 +150,12 @@ fn drop_long_list() {
     let _long = Value::list(iter::repeat(Value::from(42)).take(1_000_000));
 }
 
+#[test]
+fn clone_long_list() {
+    let long = Value::list(iter::repeat(Value::from(42)).take(1_000_000));
+    let _cloned = long.clone();
+}
+
 fn with_deep_tree_on_small_stack(name: &str, func: impl FnOnce(Value) + Send + 'static) {
     // This needs to be large enough to cause stack overflow with a call stack of size
     // `STACK_SIZE`, on all platforms.
