@@ -178,6 +178,11 @@ impl Error {
             }),
         }
     }
+
+    #[cfg(test)]
+    pub(crate) fn code(&self) -> &ErrorCode {
+        &self.err.code
+    }
 }
 
 struct ErrorImpl {
@@ -185,6 +190,7 @@ struct ErrorImpl {
     location: Option<Location>,
 }
 
+#[cfg_attr(test, derive(Debug))]
 pub(crate) enum ErrorCode {
     /// Some IO error occurred while serializing or deserializing.
     Io(io::Error),

@@ -1,10 +1,10 @@
 #![cfg_attr(tarpaulin, skip)]
 
 use super::*;
-use crate::parse::error::Category;
+use crate::parse::error::{Category, ErrorCode};
 use crate::Value;
 
-use std::io::Cursor;
+use std::{assert_matches, io::Cursor};
 
 #[test]
 fn test_atoms_default() {
@@ -752,4 +752,30 @@ fn test_digit_symbols() {
 #[test]
 fn test_digit_symbols_elisp() {
     parser_recognizes_digit_symbols(Options::elisp());
+}
+
+#[test]
+fn test_parse_recursion_limit_cons() {
+    const DEPTH: usize = 256;
+    let mut tree = String::new();
+    tree.extend(std::iter::repeat_n('(', DEPTH));
+    tree.push_str("42");
+    tree.extend(std::iter::repeat_n(')', DEPTH - 1));
+    tree.push_str(" . 23)");
+    let e = crate::from_str(&tree).unwrap_err();
+    assert_matches!(e.code(), ErrorCode::RecursionLimitExceeded);
+}
+
+#[test]
+fn test_parse_recursion_limit_vec() {
+    const DEPTH: usize = 256;
+    let mut tree = String::new();
+    for _ in 0..DEPTH {
+        tree.push_str("#(");
+    }
+    tree.push_str("42");
+    tree.extend(std::iter::repeat_n(')', DEPTH - 1));
+    tree.push_str(" 23)");
+    let e = crate::from_str(&tree).unwrap_err();
+    assert_matches!(e.code(), ErrorCode::RecursionLimitExceeded);
 }
