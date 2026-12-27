@@ -26,7 +26,6 @@ use crate::Value;
 ///
 /// The most natural way to traverse a singly linked list is probably by using
 /// the `list_iter` method.
-#[derive(Clone)]
 pub struct Cons {
     inner: Box<(Value, Value)>,
 }
@@ -34,6 +33,29 @@ pub struct Cons {
 impl fmt::Debug for Cons {
     fn fmt(&self, fmt: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(fmt, "({:?} . {:?})", self.car(), self.cdr())
+    }
+}
+
+impl Clone for Cons {
+    fn clone(&self) -> Self {
+        let mut cloned = Cons::new(self.car().clone(), Value::Null);
+        let mut cursor = self.cdr();
+        let mut next = cloned.cdr_mut();
+        loop {
+            match cursor {
+                Value::Cons(cell) => {
+                    let next_cloned = Cons::new(cell.car().clone(), Value::Null);
+                    *next = Value::Cons(next_cloned);
+                    next = next.as_cons_mut().unwrap().cdr_mut();
+                    cursor = cell.cdr();
+                }
+                _ => {
+                    *next = cursor.clone();
+                    break;
+                }
+            }
+        }
+        cloned
     }
 }
 
