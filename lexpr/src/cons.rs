@@ -26,7 +26,7 @@ use crate::Value;
 ///
 /// The most natural way to traverse a singly linked list is probably by using
 /// the `list_iter` method.
-#[derive(PartialEq, Clone)]
+#[derive(Clone)]
 pub struct Cons {
     inner: Box<(Value, Value)>,
 }
@@ -34,6 +34,28 @@ pub struct Cons {
 impl fmt::Debug for Cons {
     fn fmt(&self, fmt: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(fmt, "({:?} . {:?})", self.car(), self.cdr())
+    }
+}
+
+impl PartialEq for Cons {
+    fn eq(&self, other: &Self) -> bool {
+        let mut items = self.list_iter();
+        let mut other_items = other.list_iter();
+        for (item, other_item) in items.by_ref().zip(other_items.by_ref()) {
+            if item != other_item {
+                return false;
+            }
+        }
+        match (&items.0, &other_items.0) {
+            (ListCursor::Exhausted, ListCursor::Exhausted) => true,
+            // Be conservative here, we don't care which iterator the `zip` combinator "exhausted"
+            // first when yielding `None` to end the loop above.
+            (
+                ListCursor::Rest(value) | ListCursor::Dot(value),
+                ListCursor::Rest(other_value) | ListCursor::Dot(other_value),
+            ) => value == other_value,
+            _ => false,
+        }
     }
 }
 

@@ -24,6 +24,8 @@ Fixes:
   `drop` are still possible for other deeply-nested data
   structures. If that is a concern for your use-case, consider
   enabling the `deep-safe-drop` feature and using `DeepValueDropper`.
+- Likewise, comparing long `Cons` chains (aka. "lists") no longer
+  causes a stack overflow.
 
 Changes:
 

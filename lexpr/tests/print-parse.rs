@@ -1,3 +1,5 @@
+use std::fmt::Write as _;
+
 use lexpr::{parse, print, Value};
 use lexpr_macros::sexp;
 
@@ -120,4 +122,20 @@ fn test_bytes() {
 #[test]
 fn test_bytes_elisp() {
     check_roundtrip_elisp(Value::bytes(vec![1, 255, 3]), r#""\001\377\003""#);
+}
+
+/// This tests that printing, parsing and comparing a very long list
+/// does not cause a stack overflow.
+#[test]
+fn test_long_list() {
+    const N: usize = 1_000_000;
+    let mut s = String::from("(");
+    for i in 0..N {
+        write!(&mut s, "{i}").unwrap();
+        if i < N - 1 {
+            s.push(' ');
+        }
+    }
+    s.push(')');
+    check_roundtrip_default(Value::list((0..N).map(|n| n as u64)), &s);
 }
