@@ -39,7 +39,10 @@ fn test_comments() {
 
 #[test]
 fn test_symbols() {
-    assert!(from_str(".").is_err());
+    let period = ".";
+    assert!(from_str(period).is_err());
+    assert!(from_slice(period.as_bytes()).is_err());
+    assert!(from_reader(Cursor::new(period.as_bytes())).is_err());
 }
 
 #[test]
@@ -214,6 +217,28 @@ fn test_chars_elisp() {
             Value::Char(c)
         );
     }
+    // Regular ASCII and non-ASCII chars, that work the same unescaped and escaped
+    for c in ['+', '|', '\'', '`', '#', '.', ',', '9', '🤣', '¡', '‽', '☃'] {
+        assert_eq!(from_str_elisp(&format!("?{c}")).unwrap(), Value::Char(c));
+        assert_eq!(from_str_elisp(&format!("?\\{c}")).unwrap(), Value::Char(c));
+    }
+    // "Basic Char Syntax": these characters must be escaped with a backslash
+    for c in ['(', ')', '[', ']', ';'] {
+        assert!(from_str_elisp(&format!("?{c}")).is_err())
+    }
+    // "Ctl-Char" Syntax
+    for c in 'a'..='z' {
+        let ascii = u8::try_from(u32::from(c) - u32::from('a')).unwrap();
+        assert_eq!(
+            from_str_elisp(&format!("?\\^{c}")).unwrap(),
+            Value::Char(char::from(ascii))
+        );
+        let upper = c.to_ascii_uppercase();
+        assert_eq!(
+            from_str_elisp(&format!("?\\^{upper}")).unwrap(),
+            Value::Char(char::from(ascii))
+        );
+    }
 }
 
 // This is generic over the parser to allow testing both the slice-based and
@@ -270,6 +295,11 @@ fn test_strings_default() {
 }
 
 #[test]
+fn test_strings_slice_default() {
+    check_strings_default(|input| from_slice(input.as_bytes()))
+}
+
+#[test]
 fn test_strings_io_default() {
     check_strings_default(|input| from_reader(Cursor::new(input.as_bytes())))
 }
@@ -287,8 +317,8 @@ where
 
     // Special escapes
     assert_eq!(
-        parse(r#""\a\b\t\n\v\f\r\"\\\s\d""#).unwrap(),
-        Value::string("\x07\x08\t\n\x0B\x0C\r\"\\ \x7F")
+        parse(r#""\a\b\t\n\v\f\r\e\"\\\s\d""#).unwrap(),
+        Value::string("\x07\x08\t\n\x0B\x0C\r\x1B\"\\ \x7F")
     );
 
     // Escaped blank will be ignored
@@ -319,24 +349,43 @@ where
         parse("\"\\x01\\x02Hello World\u{203D}\"").unwrap(),
         Value::string("\u{01}\u{02}Hello World\u{203D}")
     );
-    // Octal escapes lead to byte vector
+    // Octal escapes in byte range lead to byte vector
     assert_eq!(
         parse(r#""\001\002\377""#).unwrap(),
         Value::from([1, 2, 255].as_ref())
     );
-    // Hexadecimal escapes lead to byte vector
+    // Hexadecimal escapes in byte range lead to byte vector
     assert_eq!(
         parse(r#""\x01\x02\xFF""#).unwrap(),
         Value::from([1, 2, 255].as_ref())
     );
+    // Overlong hexadecimal escapes lead to a parse error
+    assert!(parse(r#""\xFEDCBA98""#).is_err());
+    // Overlong octal escapes lead to a parse error
+    assert!(parse(r#""\01234567012""#).is_err());
 
     // Mixing non-ASCII single-byte escapes and unicode will result in an error
     assert!(parse(r#""\xFC\N{U+203D}""#).is_err());
+
+    // Hexadecimal escapes outside of byte range lead to a string
+    assert_eq!(parse(r#""\x3a3""#).unwrap(), Value::string("\u{3A3}"));
+
+    // Hexadecimal escapes can be terminated by a backslash-space
+    // sequence, which does not contribute to the string
+    assert_eq!(
+        parse(r#""\x3a3\ 1234""#).unwrap(),
+        Value::string("\u{3A3}1234")
+    );
 }
 
 #[test]
 fn test_strings_elisp() {
     check_strings_elisp(from_str_elisp)
+}
+
+#[test]
+fn test_strings_elisp_slice() {
+    check_strings_elisp(|input| from_slice_elisp(input.as_bytes()))
 }
 
 #[test]
