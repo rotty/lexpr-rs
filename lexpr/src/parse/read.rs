@@ -943,7 +943,7 @@ fn parse_elisp_escape<'de, R: Read<'de>>(
             return parse_elisp_char_escape(read, scratch, decode_elisp_hex_escape);
         }
         b'0'..=b'7' => {
-            // Octal escape, allows arbitrary number of octale digits. If in
+            // Octal escape, allows arbitrary number of octal digits. If in
             // byte range, these imply a unibyte string, if the other conditions
             // are met.
             return parse_elisp_char_escape(read, scratch, |read| {
