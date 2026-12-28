@@ -457,12 +457,8 @@ impl<'a> SliceRead<'a> {
                         // copying.
                         let borrowed = &self.slice[start..self.index];
                         self.index += 1;
-                        if seen_ub_escape && !(seen_mb_escape || seen_non_ascii) {
-                            return Ok(ElispStr::Unibyte(Reference::Borrowed(borrowed)));
-                        } else {
-                            return result(self, borrowed)
-                                .map(|s| ElispStr::Multibyte(Reference::Borrowed(s)));
-                        }
+                        return result(self, borrowed)
+                            .map(|s| ElispStr::Multibyte(Reference::Borrowed(s)));
                     } else {
                         scratch.extend_from_slice(&self.slice[start..self.index]);
                         self.index += 1;
