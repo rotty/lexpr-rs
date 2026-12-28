@@ -21,8 +21,7 @@ static TYPE_PREDICATES: &[(&str, Predicate)] = &[
 fn check_type_predicates(value: &Value, type_name: &str) {
     let predicate = TYPE_PREDICATES
         .iter()
-        .find(|(name, _)| *name == type_name)
-        .map(|(_, p)| p)
+        .find_map(|(name, p)| (*name == type_name).then_some(p))
         .unwrap();
     assert!(
         predicate(value),
